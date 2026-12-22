@@ -11,7 +11,6 @@
 
 /datum/attribute_holder/sheet/job/species/dark
 	raw_attribute_list = list(
-		STAT_STRENGTH = -1,
 		STAT_PERCEPTION = -1,
 		STAT_INTELLIGENCE = 1,
 		STAT_ENDURANCE = 2,
@@ -22,7 +21,6 @@
 	raw_attribute_list = list(
 		STAT_STRENGTH = 1,
 		STAT_PERCEPTION = -1,
-		STAT_INTELLIGENCE = 1,
 		STAT_CONSTITUTION = 1,
 		STAT_ENDURANCE = 1,
 		STAT_SPEED = 1
@@ -55,6 +53,12 @@
 	liked_food = NONE
 	possible_ages = NORMAL_AGES_LIST_CHILD
 	changesource_flags = WABBAJACK
+	default_accent = ACCENT_DELF
+	selectable_accents = list(
+		ACCENT_DELF,
+		ACCENT_ELF,
+		ACCENT_NONE
+	)
 	limbs_icon_m = 'icons/roguetown/mob/bodies/m/mem.dmi'
 	limbs_icon_f = 'icons/roguetown/mob/bodies/f/ft.dmi'
 	hairyness = "t3"
@@ -162,7 +166,6 @@
 		"Jackpoison" = SKIN_COLOR_JACKPOISON, // - (Grey-purple)
 		"Homunculus" = SKIN_COLOR_HOMUNCULUS, // - (Grey-blue)
 		"Arachnid Ichor" = SKIN_COLOR_ARACHNID_ICHOR, // - (Black-blue)
-		"Zizo Descendant" = SKIN_COLOR_ICECAP, // - (Pale white)
 		"Gloomhaven" = SKIN_COLOR_GLOOMHAVEN, // - (Pink)
 	))
 
@@ -187,6 +190,3 @@
 	return last_names
 
 /datum/species/elf/dark/after_creation(mob/living/carbon/human/C)
-	C.dna.species.accent_language = C.dna.species.get_accent(native_language, 2)
-	if(C.skin_tone == SKIN_COLOR_ICECAP)
-		exotic_bloodtype = /datum/blood_type/human/cursed_elf

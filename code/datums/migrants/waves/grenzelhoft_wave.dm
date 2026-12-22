@@ -10,7 +10,7 @@
 		/datum/attribute/skill/misc/swimming = 20,
 		/datum/attribute/skill/misc/climbing = 20,
 		/datum/attribute/skill/misc/riding = 30,
-		/datum/attribute/skill/misc/reading = 40,
+		/datum/attribute/skill/educated/reading = 40,
 		/datum/attribute/skill/misc/music = 10,
 		/datum/attribute/skill/craft/cooking = 20,
 		/datum/attribute/skill/combat/bows = 10,
@@ -19,7 +19,7 @@
 		/datum/attribute/skill/combat/unarmed = 20,
 		/datum/attribute/skill/combat/swords = 30,
 		/datum/attribute/skill/combat/knives = 20,
-		/datum/attribute/skill/labor/mathematics = 30,
+		/datum/attribute/skill/educated/mathematics = 30,
 	)
 
 /datum/job/migrant/grenzelhoft_count
@@ -46,9 +46,9 @@
 	. = ..()
 	if(!spawned.dna?.species)
 		return
-	var/datum/species/species = spawned.dna.species
-	species.native_language = "Old Psydonic"
-	species.accent_language = species.get_accent(species.native_language)
+	var/datum/language_holder/lh = spawned.get_language_holder()
+	if(lh)
+		lh.accent = ACCENT_GRENZ
 
 /datum/outfit/grenzelhoft_count
 	name = "Grenzelhoft Count (Migrant Wave)"
@@ -79,7 +79,7 @@
 		/datum/attribute/skill/misc/swimming = 20,
 		/datum/attribute/skill/misc/climbing = 20,
 		/datum/attribute/skill/misc/riding = 30,
-		/datum/attribute/skill/misc/reading = 40,
+		/datum/attribute/skill/educated/reading = 40,
 		/datum/attribute/skill/misc/music = 10,
 		/datum/attribute/skill/craft/cooking = 20,
 		/datum/attribute/skill/combat/bows = 10,
@@ -115,9 +115,9 @@
 	. = ..()
 	if(!spawned.dna?.species)
 		return
-	var/datum/species/species = spawned.dna.species
-	species.native_language = "Old Psydonic"
-	species.accent_language = species.get_accent(species.native_language)
+	var/datum/language_holder/lh = spawned.get_language_holder()
+	if(lh)
+		lh.accent = ACCENT_GRENZ
 
 /datum/outfit/grenzelhoft_countess
 	name = "Grenzelhoft Countess (Migrant Wave)"
@@ -152,7 +152,7 @@
 		/datum/attribute/skill/combat/swords = 40,
 		/datum/attribute/skill/misc/climbing = 10,
 		/datum/attribute/skill/misc/athletics = 30,
-		/datum/attribute/skill/misc/reading = 20,
+		/datum/attribute/skill/educated/reading = 20,
 	)
 
 /datum/job/migrant/grenzelhoft_knight
@@ -176,9 +176,9 @@
 	. = ..()
 	if(!spawned.dna?.species)
 		return
-	var/datum/species/species = spawned.dna.species
-	species.native_language = "Old Psydonic"
-	species.accent_language = species.get_accent(species.native_language)
+	var/datum/language_holder/lh = spawned.get_language_holder()
+	if(lh)
+		lh.accent = ACCENT_GRENZ
 
 /datum/outfit/grenzelhoft_knight
 	name = "Grenzelhoft Knight (Migrant Wave)"
@@ -217,7 +217,7 @@
 		/datum/attribute/skill/misc/athletics = 30,
 		/datum/attribute/skill/combat/unarmed = 20,
 		/datum/attribute/skill/combat/swords = 30,
-		/datum/attribute/skill/misc/reading = 10,
+		/datum/attribute/skill/educated/reading = 10,
 		/datum/attribute/skill/craft/cooking = 10,
 	)
 
@@ -239,9 +239,9 @@
 
 	if(!spawned.dna?.species)
 		return
-	var/datum/species/species = spawned.dna.species
-	species.native_language = "Old Psydonic"
-	species.accent_language = species.get_accent(species.native_language)
+	var/datum/language_holder/lh = spawned.get_language_holder()
+	if(lh)
+		lh.accent = ACCENT_GRENZ
 
 /datum/outfit/grenzelhoft_man_at_arms
 	name = "Grenzelhoft Man-at-Arms (Migrant Wave)"

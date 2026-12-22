@@ -8,11 +8,9 @@
 	var/list/lord_traits = list()
 	var/lord_title = "Lord"
 	var/vitae_bonus = 500 // Extra vitae for lords
-	var/ascended = FALSE
 
 /datum/clan_leader/lord
 	lord_spells = list(
-		/datum/action/cooldown/spell/enslave_mortal,
 		/datum/action/cooldown/spell/undirected/shapeshift/bat,
 		/datum/action/cooldown/spell/undirected/mansion_portal,
 		/datum/action/cooldown/spell/undirected/shapeshift/mist,
@@ -22,10 +20,9 @@
 		/mob/living/carbon/human/proc/demand_submission,
 		/mob/living/carbon/human/proc/punish_spawn
 	)
-	lord_traits = list(TRAIT_HEAVYARMOR, TRAIT_NOSTAMINA)
+	lord_traits = list(TRAIT_HEAVYARMOR, TRAIT_MEDIUMARMOR, TRAIT_NOSTAMINA)
 	lord_title = "Lord"
 	vitae_bonus = 500 // Extra vitae for lords
-	ascended = FALSE
 
 /datum/clan_leader/proc/make_new_leader(mob/living/carbon/human/H)
 	// Add lord spells
@@ -44,7 +41,7 @@
 	// Update vampire datum if they have one
 	var/datum/antagonist/vampire/vamp_datum = H.mind?.has_antag_datum(/datum/antagonist/vampire)
 	H.maxbloodpool += vitae_bonus
-	if(vamp_datum)
+	if(!istype(vamp_datum, /datum/antagonist/vampire/lord))
 		vamp_datum.name = "[lord_title]"
 		vamp_datum.antag_hud_name = "vamplord"
 

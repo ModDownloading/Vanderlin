@@ -10,10 +10,10 @@
 /datum/attribute_holder/sheet/job/species/triton/male
 	raw_attribute_list = list(
 		STAT_STRENGTH = -1,
-		STAT_PERCEPTION = -2,
+		STAT_PERCEPTION = -1,
 		STAT_CONSTITUTION = -2,
-		STAT_SPEED = 1,
-		STAT_INTELLIGENCE = 2
+		STAT_SPEED = 2,
+		STAT_INTELLIGENCE = 3
 	)
 
 /datum/attribute_holder/sheet/job/species/triton/female
@@ -27,7 +27,7 @@
 /datum/species/triton
 	name = "Triton"
 	id = SPEC_ID_TRITON
-	native_language = "Deepspeak"
+	default_accent = ACCENT_TRITON
 	changesource_flags = WABBAJACK
 
 	desc = "The Children of Abyssor, also known as Tritons or their colloquial name, \"Deep Folk,\" \
@@ -158,12 +158,13 @@
 
 /datum/species/triton/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
-	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	C.grant_language(/datum/language/common)
 	C.grant_language(/datum/language/deepspeak)
 
 	var/obj/item/bodypart/mouth/jaw = C.get_bodypart(BODY_ZONE_PRECISE_MOUTH)
 	jaw.replace_teeth(/obj/item/natural/bundle/teeth/fang)
+	var/datum/action/innate/bioluminescence/action = new(C)
+	action.Grant(C)
 
 /datum/species/triton/after_creation(mob/living/carbon/C)
 	. = ..()
@@ -172,8 +173,10 @@
 
 /datum/species/triton/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.remove_language(/datum/language/deepspeak)
+	var/datum/action/innate/bioluminescence/action = locate() in C.actions
+	if(action)
+		qdel(action)
 
 /datum/species/triton/check_roundstart_eligible()
 	return TRUE
@@ -211,4 +214,37 @@
 		"Photic" = HAIR_COLOR_PHOTIC,
 		"Turtle Egg" = HAIR_COLOR_TURTLE,
 	)
+
+/datum/action/innate/bioluminescence
+	name = "Bioluminescence"
+	desc = "Toggle a bright bioluminescent light from your body, moving with you."
+	button_icon_state = "shieldsparkles"
+
+	var/obj/effect/dummy/lighting_obj/moblight/our_light
+
+/datum/action/innate/bioluminescence/Destroy(force)
+	QDEL_NULL(our_light)
+	return ..()
+
+/datum/action/innate/bioluminescence/Activate()
+	. = ..()
+	if(!owner)
+		return FALSE
+
+	if(!QDELETED(our_light))
+		our_light.set_light_on(TRUE)
+	else
+		our_light = new /obj/effect/dummy/lighting_obj/moblight(owner, "#66ddff", 2, 1)
+
+	owner.visible_message(span_notice("[owner]'s body begins to glow with a deep blue bioluminescent light!"))
+	active = TRUE
+
+/datum/action/innate/bioluminescence/Deactivate()
+	. = ..()
+	if(!owner)
+		return FALSE
+	if(our_light)
+		our_light.set_light_on(FALSE)
+	owner.visible_message(span_notice("[owner]'s bioluminescent glow fades away."))
+	active = FALSE
 

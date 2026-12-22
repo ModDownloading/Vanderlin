@@ -49,16 +49,16 @@
 	var/bashing_lethal_heal = HEAL_BASHING_LETHAL * level
 	var/aggravated_heal = HEAL_AGGRAVATED * level
 
-	// Heal different damage types
-	owner.heal_overall_damage(bashing_lethal_heal, aggravated_heal)
-	owner.adjustToxLoss(-aggravated_heal * 0.5)
-	if(owner.blood_volume <= BLOOD_VOLUME_NORMAL)
-		owner.adjust_bloodvolume(vitae_cost)
+	owner.adjustToxLoss(-aggravated_heal * 0.5, FALSE)
+	owner.adjustBruteLoss(-aggravated_heal, FALSE)
+	owner.adjustFireLoss(-bashing_lethal_heal, TRUE)
+
+	owner.adjust_blood_volume(vitae_cost, maximum = BLOOD_VOLUME_NORMAL)
 
 	//this is quadratic so expect it to scale like crazy
-	owner.heal_wounds((bashing_lethal_heal + aggravated_heal) * level * 0.6, source=src)
+	owner.heal_wounds((bashing_lethal_heal + aggravated_heal) * level * 0.6, source = src)
 
-	for(var/obj/item/organ/artery/artery in owner.getorganslotlist(ORGAN_SLOT_ARTERY))
+	for(var/obj/item/organ/artery/artery as anything in owner.getorganslotlist(ORGAN_SLOT_ARTERY))
 		artery.applyOrganDamage(-(bashing_lethal_heal + aggravated_heal) * level)
 
 	if(level >= 3)
@@ -83,6 +83,17 @@
 			eyes.applyOrganDamage(-HEAL_BASHING_LETHAL * (level * 0.5))
 			owner.adjust_temp_blindness(-HEAL_AGGRAVATED * (level) SECONDS)
 			owner.adjust_eye_blur(-HEAL_AGGRAVATED * (level) SECONDS)
+
+		for(var/obj/item/organ/possible_organ in owner.internal_organs)
+			if(ORGAN_SLOT_ARTERY in possible_organ.organ_efficiency)
+				continue
+			if(ORGAN_SLOT_EYES in possible_organ.organ_efficiency)
+				continue
+			if(ORGAN_SLOT_BRAIN in possible_organ.organ_efficiency)
+				continue
+			if(possible_organ.organ_flags & ORGAN_DESTROYED)
+				possible_organ.organ_flags &= ~ORGAN_DESTROYED
+			possible_organ.applyOrganDamage(-HEAL_BASHING_LETHAL * (level * 0.5))
 
 	if(level >= 7 && prob(5))
 		owner.regenerate_limb(silent = FALSE)

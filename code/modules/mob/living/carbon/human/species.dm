@@ -1,6 +1,3 @@
-// This code handles different species in the game.
-GLOBAL_LIST_EMPTY(roundstart_species)
-
 /datum/species
 	/// The name used for examine text and so on
 	var/name
@@ -270,10 +267,24 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		OFFSET_NECK = list(0,-4),\
 		OFFSET_MOUTH = list(0,-4),\
 		OFFSET_PANTS = list(0,0),\
-		OFFSET_SHIRT = list(0,0),\
-		OFFSET_ARMOR = list(0,0),\
+		OFFSET_SHIRT = list(0,1),\
+		OFFSET_ARMOR = list(0,1),\
 		OFFSET_UNDIES = list(0,0),\
 	)
+
+	/// List of emotes caused by pain, indexed by pain amount
+	var/list/pain_emote_by_power = list(
+		"100" = "agonyscream",
+		"90" = "whimper",
+		"80" = "moan",
+		"70" = "cry",
+		"60" = "gargle",
+		"50" = "moan",
+		"40" = "moan",
+		"30" = "groan",
+		"20" = "groan",
+		"10" = "grunt",
+	) //Below 10 pain, we shouldn't emote
 
 	/// Amount of times we got autocorrected?? why is this a thing?
 	var/amtfail = 0
@@ -281,51 +292,26 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	var/punch_damage = 0
 	var/kick_damage = 0
 
-	/// Native language for accents
-	var/native_language = "Imperial"
-	/// Accent based of the language
-	var/accent_language
-	/// For races that can have more than one Accent such as the Half-Drow and Half-Elf
-	var/multiple_accents
+
+	/// Accent that will allways be applied (even on top of other accent)
+	var/forced_native_accent
+
+	/// Default accent applied, should be present in the selectable_accents list
+	var/default_accent
+	/// List of preference accessible languages for this species
+	var/list/selectable_accents
 
 ///////////
 // PROCS //
 ///////////
 
-/datum/species/proc/get_accent(language, variant = 0)
-	switch(language)
-		if("Old Psydonic", "Psydonic")
-			return strings("accents/grenz_replacement.json", "grenz")
-		if("Zalad")
-			return strings("accents/zalad_replacement.json", "arabic")
-		if("Imperial")
-			return
-		if("Elfish")
-			if(variant == 1)
-				return strings("accents/russian_replacement.json", "russian")
-			else
-				return strings("accents/french_replacement.json", "french")
-		if("Dwarfish")
-			return strings("accents/dwarf_replacement.json", "dwarf")
-		if("Infernal")
-			return strings("accents/spanish_replacement.json", "spanish")
-		if("Celestial")
-			return
-		if("Orcish")
-			return strings("accents/halforc_replacement.json", "halforc")
-		if("Halfling")
-			return strings("accents/halfling_replacement.json", "halfling")
-		if("Gutter")
-			return strings("accents/kobold_replacement.json", "kobold")
-		if("Rous")
-			return strings("accents/rousman_replacement.json", "rous")
-		if("Deepspeak")
-			return strings("accents/triton_replacement.json", "triton")
-		if("Pirate")
-			return strings("accents/pirate_replacement.json", "pirate")
-		if("Zizo Chant")
-			return
-	return
+/datum/species/proc/get_pain_emote(power)
+	if(power < PAIN_EMOTE_MINIMUM)
+		return
+	power = FLOOR(min(100, power), 10)
+	var/emote_string
+	emote_string = LAZYACCESS(pain_emote_by_power, "[power]")
+	return emote_string
 
 /datum/species/proc/handle_speech(datum/source, list/speech_args)
 	var/message = speech_args[SPEECH_MESSAGE]
@@ -364,80 +350,45 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 
 		var/mob/living/carbon/human/human
-		var/list/species_accent
-		var/special_accent = FALSE
 
 		if(ismob(source))
 			human = source
-			var/nativelang = human.dna.species.native_language
-			species_accent = human.dna.species.accent_language
+			var/datum/language_holder/language_holder = human.get_language_holder()
+			var/list/accents_to_apply = list()
+	
+			if(language_holder.accent == ACCENT_DEFAULT || language_holder.accent == null)
+				var/default_accent = human.dna.species.default_accent
+				if(default_accent != null)
+					accents_to_apply |= default_accent
+			else if(language_holder.accent != ACCENT_NONE)
+				accents_to_apply |= language_holder.accent
 
-			var/language_check
+			if(human.dna.species.forced_native_accent != null)
+				accents_to_apply |= human.dna.species.forced_native_accent
 
-
-			var/list/accents_list = list(
-				ACCENT_NONE,
-				ACCENT_DWARF,
-				ACCENT_DELF,
-				ACCENT_ELF,
-				ACCENT_TIEFLING,
-				ACCENT_HORC,
-				ACCENT_TRITON,
-				ACCENT_GRENZ,
-				ACCENT_PIRATE,
-				ACCENT_MIDDLE_SPEAK,
-				ACCENT_ZALAD,
-				ACCENT_HALFLING,
-				ACCENT_KOBOLD,
-				ACCENT_ROUSMAN,
-				ACCENT_WINTERMARE,
-				ACCENT_OSSLAND,
-			)
-
-			///This will only trigger for donators
-			if(human.accent in accents_list)
-				/// If the human is using a specie with multiple accents
-				if(length(human.dna.species.multiple_accents))
-					var/normalized_accent = (human.accent in GLOB.accent_list) ? GLOB.accent_list[human.accent] : human.accent
-					/// If the accent they picked is different to their species accent, in this case a Half Elf with an Elf Accent would not get special_accent set to TRUE.
-					if(!(normalized_accent == species_accent))
-						species_accent = human.return_accent_list()
-						special_accent = TRUE
+			for(var/accent in accents_to_apply)
+				var/list/related_languages 
+				if(islist(GLOB.accent_languages_blacklist[accent]))
+					related_languages = GLOB.accent_languages_blacklist[accent]
 				else
-					species_accent = human.return_accent_list()
-					special_accent = TRUE
+					related_languages = list(GLOB.accent_languages_blacklist[accent])
 
-			var/list/language_map = list(
-				/datum/language/common = "Imperial",
-				/datum/language/elvish = "Elfish",
-				/datum/language/dwarvish = "Dwarfish",
-				/datum/language/hellspeak = "Infernal",
-				/datum/language/orcish = "Orcish",
-				/datum/language/celestial = "Celestial",
-				/datum/language/zalad = "Zalad",
-				/datum/language/deepspeak = "Deepspeak",
-				/datum/language/oldpsydonic = "Old Psydonic",
-				/datum/language/newpsydonic = "Psydonic",
-				/datum/language/undead = "Zizo Chant"
-			)
+				var/skip_accent = FALSE
+				for(var/language_entry in related_languages)
+					if(language_entry == language)
+						skip_accent = TRUE
+				if(skip_accent)
+					continue
+				
+				var/list/accent_words_list = GLOB.accent_list[accent]
+				for(var/key in accent_words_list)
+					var/value = accent_words_list[key]
+					if(islist(value))
+						value = pick(value)
 
-			if (language in language_map)
-				language_check = language_map[language]
-			var/unaccented = FALSE
-			if(((language_check == "Psydonic") && (nativelang == "Old Psydonic")) || ((language_check == "Old Psydonic") && (nativelang == "Psydonic")))
-				unaccented = TRUE
-			else if(nativelang == language_check)
-				unaccented = TRUE
-			if(!unaccented || special_accent)
-				if(species_accent)
-					for(var/key in species_accent)
-						var/value = species_accent[key]
-						if(islist(value))
-							value = pick(value)
-
-						message = replacetextEx(message, " [uppertext(key)]", " [uppertext(value)]")
-						message = replacetextEx(message, " [capitalize(key)]", " [capitalize(value)]")
-						message = replacetextEx(message, " [key]", " [value]")
+					message = replacetextEx(message, " [uppertext(key)]", " [uppertext(value)]")
+					message = replacetextEx(message, " [capitalize(key)]", " [capitalize(value)]")
+					message = replacetextEx(message, " [key]", " [value]")
 
 	speech_args[SPEECH_MESSAGE] = trim(message)
 
@@ -455,8 +406,6 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
-	if(H.mind)
-		H.dna.species.accent_language = H.dna.species.get_accent(H.dna.species.native_language)
 	return TRUE
 
 /datum/species/proc/check_roundstart_eligible()
@@ -493,10 +442,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	return " [pick(possible_surnames)]"
 
 /datum/species/proc/get_spec_undies_list(gender)
-	if(!GLOB.underwear_list.len)
-		init_sprite_accessory_subtypes(/datum/sprite_accessory/underwear, GLOB.underwear_list, GLOB.underwear_m, GLOB.underwear_f)
-
-	var/list/used_list = GLOB.underwear_list
+	var/list/used_list
 	if(gender == MALE)
 		used_list = GLOB.underwear_m
 	else if(gender == FEMALE)
@@ -506,7 +452,9 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	var/list/spec_undies = list()
 	for(var/name in used_list)
-		var/datum/sprite_accessory/accessory = used_list[name]
+		var/datum/sprite_accessory/accessory = GLOB.underwear_list[name]
+		if(!accessory)
+			continue
 		if(!accessory.roundstart)
 			continue
 		if(!(used_species_id in accessory.specuse))
@@ -562,15 +510,18 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/list/organ_dna_list = pref_load.get_organ_dna_list()
 		for(var/organ_slot in organ_dna_list)
 			C.dna.organ_dna[organ_slot] = organ_dna_list[organ_slot]
+
 	//what should be put in if there is no mutantorgan (brains handled seperately)
 	var/list/slot_mutantorgans = organs
 	var/list/slots_to_iterate = list()
 	for(var/slot in C.dna.organ_dna)
 		slots_to_iterate |= slot
+
 	for(var/slot in slot_mutantorgans)
 		if(!is_organ_slot_allowed(C, slot))
 			continue
 		slots_to_iterate |= slot
+
 	// Remove the organs from the slots they should have nothing in
 	for(var/obj/item/organ/organ in C.internal_organs)
 		if(organ.slot in slots_to_iterate)
@@ -579,6 +530,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			continue
 		organ.Remove(C, TRUE)
 		QDEL_NULL(organ)
+
 	var/list/source_key_list = color_key_source_list_from_carbon(C)
 	for(var/slot in slots_to_iterate)
 		var/obj/item/organ/oldorgan = C.getorganslot(slot) //used in removing
@@ -603,7 +555,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/used_neworgan = FALSE
 		var/should_have
 		if(neworgan)
-			should_have = neworgan.get_availability(src)
+			should_have = neworgan.get_availability(src, C)
 		else
 			should_have = TRUE
 
@@ -614,7 +566,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			if(slot == ORGAN_SLOT_BRAIN)
 				var/obj/item/organ/brain/brain = oldorgan
 				if(!brain.decoy_override)//"Just keep it if it's fake" - confucius, probably
-					brain.Remove(C,TRUE, TRUE) //brain argument used so it doesn't cause any... sudden death.
+					brain.Remove(C, TRUE, movement_flags = NO_ID_TRANSFER) //brain argument used so it doesn't cause any... sudden death.
 					QDEL_NULL(brain)
 					oldorgan = null //now deleted
 			else
@@ -627,7 +579,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		else if(should_have && !(initial(neworgan.zone) in excluded_zones))
 			used_neworgan = TRUE
 			if(neworgan)
-				neworgan.Insert(C, TRUE, FALSE)
+				neworgan.Insert(C, TRUE)
 				if(slot in PAIRED_ORGAN_SLOTS)
 					var/obj/item/organ/paired_organ = new neworgan.type()
 					paired_organ.switch_side(neworgan.side == RIGHT_SIDE ? LEFT_SIDE : RIGHT_SIDE)
@@ -638,7 +590,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 					if(pref_load)
 						pref_load.customize_organ(paired_organ)
 					if(!(initial(paired_organ.zone) in excluded_zones))
-						paired_organ.Insert(C, TRUE, FALSE)
+						paired_organ.Insert(C, TRUE)
 					else
 						qdel(paired_organ)
 		if(!used_neworgan)
@@ -716,7 +668,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	/// Check if we have any customizer entries that don't match.
 	for(var/datum/customizer_entry/entry as anything in customizer_entries)
 		var/validated = FALSE
-		for(var/customizer_type as anything in customizers)
+		for(var/customizer_type in customizers)
 			if(customizer_type != entry.customizer_type)
 				continue
 			var/datum/customizer/customizer = CUSTOMIZER(customizer_type)
@@ -732,7 +684,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			customizer_entries -= entry
 
 	/// Check if we have any missing customizer entries
-	for(var/customizer_type as anything in customizers)
+	for(var/customizer_type in customizers)
 		var/found = FALSE
 		for(var/datum/customizer_entry/entry as anything in customizer_entries)
 			if(entry.customizer_type != customizer_type)
@@ -783,15 +735,15 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			else	//Entries in the list should only ever be items or null, so if it's not an item, we can assume it's an empty hand
 				C.put_in_hands(new mutanthands())
 
-	for(var/trait as anything in inherent_traits)
+	for(var/trait in inherent_traits)
 		ADD_TRAIT(C, trait, SPECIES_TRAIT)
 
 	if(LAZYLEN(inherent_traits_f) && C.gender == FEMALE)
-		for(var/trait as anything in inherent_traits_f)
+		for(var/trait in inherent_traits_f)
 			ADD_TRAIT(C, trait, SPECIES_TRAIT)
 
 	if(LAZYLEN(inherent_traits_m) && C.gender == MALE)
-		for(var/trait as anything in inherent_traits_m)
+		for(var/trait in inherent_traits_m)
 			ADD_TRAIT(C, trait, SPECIES_TRAIT)
 
 	if(inherent_sheet)
@@ -804,11 +756,10 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		C.setToxLoss(0, TRUE, TRUE)
 
 	if(TRAIT_NOMETABOLISM in inherent_traits)
-		C.reagents.end_metabolization(src, keep_liverless = TRUE)
+		C.reagents?.end_metabolization(src, keep_liverless = TRUE)
 
 	if(inherent_factions)
-		for(var/i in inherent_factions)
-			C.faction += i //Using +=/-= for this in case you also gain the faction from a different source.
+		C.add_faction(inherent_factions)
 
 	soundpack_m = new soundpack_m()
 	soundpack_f = new soundpack_f()
@@ -828,7 +779,13 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	on_gender_update(C)
 	C.update_organ_requirements() //post species trait gains
+
+	if(!(C.status_flags & BUILDING_ORGANS))
+		C.regenerate_icons()
+
 	SEND_SIGNAL(C, COMSIG_SPECIES_GAIN, src, old_species)
+
+	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 
 /datum/species/proc/on_gender_update(mob/living/carbon/human/C, old_gender)
 	if(old_gender)
@@ -860,10 +817,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			C.attributes?.subtract_sheet(statsheet_female)
 
 	if(inherent_factions)
-		for(var/i in inherent_factions)
-			C.faction -= i
+		C.remove_faction(inherent_factions)
 
 	SEND_SIGNAL(C, COMSIG_SPECIES_LOSS, src)
+
+	UnregisterSignal(C, COMSIG_MOB_SAY)
 
 /datum/species/proc/handle_body(mob/living/carbon/human/H)
 	H.remove_overlay(BODY_LAYER)
@@ -989,12 +947,6 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	SHOULD_CALL_PARENT(TRUE)
 	if(H.stat == DEAD)
 		return
-
-	if(HAS_TRAIT(H, TRAIT_NOBREATH))
-		H.setOxyLoss(0)
-		H.losebreath = 0
-	else if((H.health < H.crit_threshold) && !HAS_TRAIT(H, TRAIT_NOCRITDAMAGE))
-		H.adjustOxyLoss(1)
 
 /datum/species/proc/spec_death(gibbed, mob/living/carbon/human/H)
 	return
@@ -1226,7 +1178,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 /datum/species/proc/handle_chemicals(datum/reagent/chem, mob/living/carbon/human/H)
 	if(chem.type == exotic_bloodtype)
-		H.blood_volume = min(H.blood_volume + round(chem.volume, 0.1), BLOOD_VOLUME_MAXIMUM)
+		H.adjust_blood_volume(round(chem.volume, 0.1), maximum = BLOOD_VOLUME_SAFE_MAXIMUM)
 		H.reagents.del_reagent(chem.type)
 		return TRUE
 	if(chem.overdose_threshold && chem.volume >= chem.overdose_threshold)
@@ -1320,12 +1272,12 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	return
 
 /datum/species/proc/help(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
-//	if(!((target.health < 0 || HAS_TRAIT(target, TRAIT_FAKEDEATH)) && !(target.mobility_flags & MOBILITY_STAND)))
 	if(!(istype(user.rmb_intent, /datum/rmb_intent/weak)) && target.body_position == LYING_DOWN)
 		target.help_shake_act(user)
 		if(target != user)
 			log_combat(user, target, "shaken")
 		return TRUE
+
 	else if(istype(user.rmb_intent, /datum/rmb_intent/weak) && (target.body_position == LYING_DOWN) && (user.zone_selected in list(BODY_ZONE_CHEST, BODY_ZONE_PRECISE_MOUTH)))
 		user.do_cpr(target, user.zone_selected == BODY_ZONE_CHEST ? CPR_CHEST : CPR_MOUTH)
 		return TRUE
@@ -1362,7 +1314,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		return TRUE
 
 ///This proc handles punching damage. IMPORTANT: Our owner is the TARGET and not the USER in this proc. For whatever reason...
-/datum/species/proc/harm(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
+/datum/species/proc/harm(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style, damage_type)
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(user, "<span class='warning'>I don't want to harm [target]!</span>")
 		return FALSE
@@ -1411,7 +1363,9 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		if(!target.lying_attack_check(user))
 			return 0
 
-		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = user.used_intent.blade_class)
+		var/list/split = list()
+		target.run_armor_check(selzone, damage_type, blade_dulling = user.used_intent.blade_class, damage = damage, split_output = split)
+
 
 		target.lastattacker = user.real_name
 		if(target.mind)
@@ -1424,20 +1378,28 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		target.next_attack_msg.Cut()
 
 		var/nodmg = FALSE
-		var/actual_damage = target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block)
-		if(!actual_damage)
+		var/typed_actual = 0
+		var/blunt_actual = 0
+
+		if(split[DAMAGE_TYPED] > 0)
+			typed_actual = target.apply_damage(split[DAMAGE_TYPED], damage_type, affecting, 0)
+		if(split[DAMAGE_BLUNT] > 0)
+			blunt_actual = target.apply_damage(split[DAMAGE_BLUNT], BRUTE, affecting, 0, can_crit = FALSE)
+
+		var/real_damage = typed_actual + blunt_actual
+		if(!real_damage)
 			nodmg = TRUE
 			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
-			affecting.bodypart_attacked_by(user.used_intent.blade_class, damage, user, selzone, crit_message = TRUE)
+			affecting.bodypart_attacked_by(user.used_intent.blade_class, damage, user, selzone, crit_message = TRUE, pre_applied = TRUE)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
 				SEND_SIGNAL(user, COMSIG_HEAD_PUNCHED, target)
 		log_combat(user, target, "punched")
-		knockback(attacker_style, target, user, actual_damage)
+		knockback(attacker_style, target, user, real_damage)
 
 		if(!nodmg)
 			if(user.limb_destroyer)
-				var/easy_dismember = HAS_TRAIT(target, TRAIT_EASYDISMEMBER) || affecting.rotted
+				var/easy_dismember = HAS_TRAIT(target, TRAIT_EASYDISMEMBER) || HAS_TRAIT(affecting, TRAIT_ROTTEN)
 				if(prob(damage/2) || (easy_dismember && prob(damage/2))) //try twice
 					if(affecting.brute_dam > 0)
 						affecting.dismember()
@@ -1474,6 +1436,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			target.forcesay(GLOB.hit_appends)
 		if(!nodmg)
 			playsound(target, user.used_intent.hitsound, 100, FALSE)
+
+		var/obj/item/clothing/gloves = user.get_item_by_slot(ITEM_SLOT_GLOVES)
+		if(gloves)
+			SEND_SIGNAL(gloves, COMSIG_GLOVES_POST_ATTACK_HAND, target, user, damage)
+
 
 
 /datum/species/proc/spec_unarmedattacked(mob/living/carbon/human/user, mob/living/carbon/human/target)
@@ -1628,7 +1595,8 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 				target.mind.attackedme[user.real_name] = world.time
 			var/selzone = accuracy_check(user.zone_selected, user, target, /datum/attribute/skill/combat/unarmed, user.used_intent)
 			var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
-			var/damage = user.get_kick_damage(2.5)
+			var/damage = user.get_kick_damage() * 1.5
+			//note we don't really pass in a list for EP because this is pure blunt so its redundant
 			var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT)
 			var/balance = 10
 			target.next_attack_msg.Cut()
@@ -1648,7 +1616,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 						target.visible_message("<span class='danger'>[user] puts their foot on [target]'s neck!</span>", \
 										"<span class='danger'>I get my throat stepped on by [user]! I can't breathe!</span>", "<span class='hear'>I hear a sickening sound of pugilism!</span>", COMBAT_MESSAGE_RANGE, user)
 					else
-						affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, user.zone_selected, crit_message = TRUE)
+						affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, user.zone_selected, crit_message = TRUE, pre_applied = TRUE)
 						target.visible_message("<span class='danger'>[user] stomps [target]![target.next_attack_msg.Join()]</span>", \
 										"<span class='danger'>I'm stomped by [user]![target.next_attack_msg.Join()]</span>", "<span class='hear'>I hear a sickening kick!</span>", COMBAT_MESSAGE_RANGE, user)
 						to_chat(user, "<span class='danger'>I stomp on [target]![target.next_attack_msg.Join()]</span>")
@@ -1705,20 +1673,20 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 							directional_blocked = TRUE
 							break
 			if((!target_table && !target_collateral_mob) || directional_blocked)
-				target.Knockdown(SHOVE_KNOCKDOWN_SOLID)
+				target.Knockdown(SHOVE_KNOCKDOWN_SOLID, prevent_drop = TRUE)
 				target.visible_message("<span class='danger'>[user.name] kicks [target.name], knocking them down!</span>",
 								"<span class='danger'>I'm knocked down from a kick by [user.name]!</span>", "<span class='hear'>I hear aggressive shuffling followed by a loud thud!</span>", COMBAT_MESSAGE_RANGE, user)
 				to_chat(user, "<span class='danger'>I kick [target.name], knocking them down!</span>")
 				log_combat(user, target, "kicked", "knocking them down")
 			else if(target_table)
-				target.Knockdown(SHOVE_KNOCKDOWN_TABLE)
+				target.Knockdown(SHOVE_KNOCKDOWN_TABLE, prevent_drop = TRUE)
 				target.visible_message("<span class='danger'>[user.name] kicked [target.name] onto \the [target_table]!</span>",
 								"<span class='danger'>I'm kicked onto \the [target_table] by [user.name]!</span>", "<span class='hear'>I hear aggressive shuffling followed by a loud thud!</span>", COMBAT_MESSAGE_RANGE, user)
 				to_chat(user, "<span class='danger'>I kick [target.name] onto \the [target_table]!</span>")
 				target.throw_at(target_table, 1, 1, null, FALSE) //1 speed throws with no spin are basically just forcemoves with a hard collision check
 				log_combat(user, target, "kicked", "onto [target_table] (table)")
 			else if(target_collateral_mob)
-				target.Knockdown(SHOVE_KNOCKDOWN_HUMAN)
+				target.Knockdown(SHOVE_KNOCKDOWN_HUMAN, prevent_drop = TRUE)
 				target_collateral_mob.Knockdown(SHOVE_KNOCKDOWN_COLLATERAL)
 				target.visible_message("<span class='danger'>[user.name] kicks [target.name] into [target_collateral_mob.name]!</span>",
 					"<span class='danger'>I'm kicked into [target_collateral_mob.name] by [user.name]!</span>", "<span class='hear'>I hear aggressive shuffling followed by a loud thud!</span>", COMBAT_MESSAGE_RANGE, user)
@@ -1734,8 +1702,9 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 		if(!affecting)
 			affecting = target.get_bodypart(BODY_ZONE_CHEST)
+		//note we don't really pass in a list for EP because this is pure blunt so its redundant
 		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT)
-		var/damage = user.get_kick_damage(1.4)
+		var/damage = user.get_kick_damage()
 		var/damage_blocked = FALSE
 
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
@@ -1793,10 +1762,10 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			disarm(M, H, attacker_style)
 			return
 	if(istype(M.used_intent, /datum/intent/unarmed))
-		harm(M, H, attacker_style)
+		harm(M, H, attacker_style, M.used_intent.blade_class)
 
 // We need to remove this
-/datum/species/proc/spec_attacked_by(obj/item/I, mob/living/user, obj/item/bodypart/affecting, intent, mob/living/carbon/human/H, selzone, accurate = FALSE)
+/datum/species/proc/spec_attacked_by(obj/item/I, mob/living/user, obj/item/bodypart/affecting, intent, mob/living/carbon/human/H, selzone, accurate = FALSE, signal)
 	if(!I || !affecting)
 		return FALSE
 
@@ -1818,6 +1787,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		selzone = accuracy_check(selzone, user, H, I.associated_skill, user.used_intent, I)
 		if(selzone != user.zone_selected)
 			H.balloon_alert(user, "miss! [selzone]!", DISABLE_BALLOON_COMBAT)
+			affecting = H.get_bodypart(check_zone(selzone))
 
 	var/item_force = get_complex_damage(I, user) //to avoid runtimes on the forcesay checks at the bottom. Some items might delete themselves if you drop them. (stunning yourself, ninja swords)
 
@@ -1830,7 +1800,10 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	var/pen = I.armor_penetration
 	if(user.used_intent?.penfactor)
-		pen = I.armor_penetration + user.used_intent.penfactor
+		if(user.used_intent.reach > 1 && user.Adjacent(H))
+			pen += user.used_intent.penfactor/2
+		else
+			pen += user.used_intent.penfactor
 
 	var/knockout_modifier = 0
 	if(!H.cmode && !H.stat && H.body_position != LYING_DOWN && user.m_intent == MOVE_INTENT_SNEAK && (H.dir == REVERSE_DIR(get_dir(H, user))))
@@ -1839,7 +1812,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		if((blunt || I.wbalance >= HARD_TO_DODGE) && attacker_sneaking >= 10)
 			H.next_attack_msg += " [span_userdanger("SNEAK ATTACK!")]"
 			// Get extra damage as a percent of 50% extra based on skill
-			var/percentage = attacker_sneaking / (SKILL_LEVEL_LEGENDARY * 10)
+			var/percentage = attacker_sneaking / SKILL_LEVEL_LEGENDARY
 			if(blunt)
 				knockout_modifier = FLOOR(15 * percentage, 1)
 			item_force += (item_force * 0.5) * percentage
@@ -1847,9 +1820,22 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	var/def_zone = affecting.body_zone
 
-	var/armor_block = H.run_armor_check(selzone, I.damage_type, "", "", pen, damage = item_force, blade_dulling = user.used_intent.blade_class)
+	var/list/split = list()
+	H.run_armor_check(selzone, I.damage_type, "", "", pen, damage = item_force, blade_dulling = user.used_intent.blade_class, split_output = split)
+	if(signal & COMPONENT_ITEM_NO_DEFENSE)
+		split[DAMAGE_TYPED] = item_force
+		split[DAMAGE_BLUNT] = 0
 	var/weakness = H.check_weakness(I, user)
-	var/actual_damage = apply_damage(item_force * weakness, I.damtype, def_zone, armor_block, H)
+
+	var/typed_actual = 0
+	var/blunt_actual = 0
+
+	if(split[DAMAGE_TYPED] > 0)
+		typed_actual = apply_damage(split[DAMAGE_TYPED] * weakness, I.damtype, def_zone, 0, H, skip_dtype = TRUE)
+	if(split[DAMAGE_BLUNT] > 0)
+		blunt_actual = apply_damage(split[DAMAGE_BLUNT] * weakness, BRUTE, def_zone, 0, H, skip_dtype = TRUE, can_crit = FALSE)
+
+	var/actual_damage = typed_actual + blunt_actual
 	SEND_SIGNAL(I, COMSIG_ITEM_SPEC_ATTACKEDBY, H, user, affecting, actual_damage)
 
 	if(!actual_damage)
@@ -1859,10 +1845,15 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			I.take_damage(1, BRUTE, I.damage_type)
 		return TRUE
 
-	var/datum/wound/bodypart_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, actual_damage, user, selzone, crit_message = TRUE, modifiers = list(CRIT_MOD_KNOCKOUT_CHANCE = knockout_modifier))
+	var/datum/wound/bodypart_wound
+	if(typed_actual > 0)
+		bodypart_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, typed_actual, user, selzone, crit_message = TRUE, modifiers = list(CRIT_MOD_KNOCKOUT_CHANCE = knockout_modifier), incoming_germ = I.germ_level, pre_applied = TRUE)
+	if(blunt_actual > 0)
+		affecting.bodypart_attacked_by(BCLASS_BLUNT, blunt_actual, user, selzone, crit_message = (typed_actual <= 0), modifiers = list(CRIT_MOD_KNOCKOUT_CHANCE = knockout_modifier), incoming_germ = I.germ_level, pre_applied = TRUE)
+
 	H.send_item_attack_message(I, user, parse_zone(selzone))
 
-	if(bodypart_wound?.should_embed(I))
+	if(istype(bodypart_wound) && bodypart_wound?.should_embed(I))
 		var/can_impale = TRUE
 		if(!affecting)
 			can_impale = FALSE
@@ -1909,6 +1900,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 				new /obj/effect/temp_visual/dir_setting/bloodsplatter(H.loc, splatter_dir, H.get_blood_type())
 				if(istype(location))
 					H.add_splatter_floor(location)
+					H.add_splatter_wall(force = 2, splatter_direction = REVERSE_DIR(splatter_dir))
 				if(get_dist(user, H) <= 1)	//people with TK won't get smeared with blood
 					user.add_mob_blood(H)
 
@@ -1939,7 +1931,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	return TRUE
 
-/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE)
+/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE, damage_type, skip_dtype, can_crit = TRUE)
 	SEND_SIGNAL(H, COMSIG_MOB_APPLY_DAMAGE, damage, damagetype, def_zone)
 	var/hit_percent = 1
 	damage = max(damage - (blocked),0)
@@ -1959,11 +1951,14 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 				BP = H.bodyparts[1]
 
 	var/damage_amount = damage
+	var/list/mods = list()
+	if(!can_crit)
+		mods = list(CRIT_MOD_CHANCE = CANT_CRIT)
 	switch(damagetype)
 		if(BRUTE)
 			H.damageoverlaytemp = 20
 			damage_amount = forced ? damage : damage * hit_percent * H.physiology.brute_mod
-			if(!HAS_TRAIT(H, TRAIT_NOPAIN))
+			if(H.can_feel_pain())
 				if(damage_amount > 5)
 					H.AdjustSleeping(-50)
 					if(prob(damage_amount * 3))
@@ -1986,8 +1981,12 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 					else if(damage_amount >= 20)
 						H.flash_fullscreen("redflash3")
 			if(BP)
-				if(BP.receive_damage(damage_amount, 0))
+				if(damage_type)
+					BP.bodypart_attacked_by(damage_type, damage_amount, null, def_zone, modifiers = mods)
 					H.update_damage_overlays()
+				else
+					if(BP.receive_damage(damage_amount, 0))
+						H.update_damage_overlays()
 			else//no bodypart, we deal damage with a more general method.
 				H.adjustBruteLoss(damage_amount)
 
@@ -2004,7 +2003,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 				else if(damage_amount >= 20)
 					H.flash_fullscreen("redflash3")
 			if(BP)
-				if(BP.receive_damage(0, damage_amount, flashes = flashes))
+				if(skip_dtype)
+					if(BP.receive_damage(0, damage_amount, flashes = flashes))
+						H.update_damage_overlays()
+				else
+					BP.bodypart_attacked_by(BCLASS_BURN, damage_amount, modifiers = list(CRIT_MOD_CHANCE = CANT_CRIT)) // burns can't crit
 					H.update_damage_overlays()
 			else
 				H.adjustFireLoss(damage_amount)
@@ -2107,7 +2110,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 /datum/species/proc/handle_temperature_effects(mob/living/carbon/human/H)
 	var/debuff_level = 0
 	// Heat damage and effects
-	if(H.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !HAS_TRAIT(H, TRAIT_RESISTHEAT))
+	if(H.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !HAS_TRAIT(H, TRAIT_RESISTHEAT) && !HAS_TRAIT(H, TRAIT_DEVIL_MARKED_ABADDON))
 		remove_cold_stress(H)
 
 		var/heat_excess = H.bodytemperature - BODYTEMP_HEAT_DAMAGE_LIMIT
@@ -2119,11 +2122,9 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		// Apply damage
 		if(burn_damage > 0)
 			var/final_damage = CLAMP(burn_damage * H.physiology.heat_mod, 0, CONFIG_GET(number/per_tick/max_fire_damage))
-			H.apply_damage(final_damage, BURN, spread_damage = TRUE, flashes = FALSE)
-			if(!H.has_smoke_protection())
-				H.apply_damage(final_damage/4, OXY, flashes = FALSE) // Smoke inhalation
+			INVOKE_ASYNC(H, PROC_REF(apply_damage), final_damage, BURN, spread_damage = TRUE, flashes = FALSE)
 			if(H.stat < UNCONSCIOUS && prob(burn_damage * 10 / 4))
-				H.emote("pain")
+				INVOKE_ASYNC(H, TYPE_PROC_REF(/mob, emote), "pain")
 		// Apply building heat debuffs
 		apply_heat_debuffs(H, debuff_level)
 	// Cold damage and effects
@@ -2137,7 +2138,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		debuff_level = calculate_cold_debuff_level(cold_deficit)
 		// Apply damage
 		if(cold_damage > 0)
-			H.apply_damage(cold_damage * H.physiology.cold_mod, BURN, flashes = FALSE)
+			INVOKE_ASYNC(H, PROC_REF(apply_damage), cold_damage * H.physiology.cold_mod, BURN,  flashes = FALSE)
 		// Apply building cold debuffs
 		apply_cold_debuffs(H, debuff_level, cold_deficit)
 	// Clear effects when in safe range
@@ -2259,19 +2260,19 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			// Mild heat stress - slight stamina drain
 			if(!H.temp_debuff_level || H.temp_debuff_level < 1)
 				H.temp_debuff_level = 1
-				H.adjust_hydration(-HUNGER_FACTOR * 0.5)
+				H.adjust_hydration(-H.total_nutriment_req * 0.5)
 		if(2)
 			H.throw_alert("temp", /atom/movable/screen/alert/status_effect/debuff/hot)
 			// Moderate heat stress - stamina drain + slight slowdown
 			if(!H.temp_debuff_level || H.temp_debuff_level < 2)
 				H.temp_debuff_level = 2
-				H.adjust_hydration(-HUNGER_FACTOR)
+				H.adjust_hydration(-H.total_nutriment_req)
 		if(3)
 			H.throw_alert("temp", /atom/movable/screen/alert/status_effect/debuff/hot)
 			// Severe heat stress - major stamina drain + significant slowdown
 			if(!H.temp_debuff_level || H.temp_debuff_level < 3)
 				H.temp_debuff_level = 3
-				H.adjust_hydration(-HUNGER_FACTOR * 2)
+				H.adjust_hydration(-H.total_nutriment_req * 2)
 
 /datum/species/proc/apply_cold_debuffs(mob/living/carbon/human/H, level, cold_deficit)
 	switch(level)
@@ -2374,7 +2375,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			H.add_stress(/datum/stress_event/on_fire)
 
 /datum/species/proc/CanIgniteMob(mob/living/carbon/human/H)
-	if(H.status_flags & GODMODE)
+	if(HAS_TRAIT(H, TRAIT_GODMODE))
 		return FALSE
 	if(H.divine_fire_stacks > 0) // tieflings can't say no to astrata
 		return TRUE

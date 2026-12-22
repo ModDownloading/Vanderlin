@@ -25,6 +25,13 @@
 	var/datum/mind/mind
 	var/static/next_mob_id = 0
 
+	/// List of action speed modifiers applying to this mob
+	var/list/actionspeed_modification //Lazy list, see mob_movespeed.dm
+	/// List of action speed modifiers ignored by this mob. List -> List (id) -> List (sources)
+	var/list/actionspeed_mod_immunities //Lazy list, see mob_movespeed.dm
+	/// The calculated mob action speed slowdown based on the modifiers list
+	var/cached_multiplicative_actions_slowdown
+
 	///Cursor icon used when holding shift over things
 	var/examine_cursor_icon = 'icons/effects/mousemice/human_looking.dmi'
 
@@ -90,7 +97,7 @@
 	/// How many ticks this mob has been over reating
 	var/overeatduration = 0		// How long this guy is overeating //Carbon
 
-	var/uses_random_stats = TRUE
+	var/uses_random_stats = FALSE
 	/// Skill holder
 	var/datum/attribute_holder/attributes = /datum/attribute_holder
 	/// Extra effort that can be spent on efforts
@@ -157,8 +164,7 @@
 	var/job = null//Living
 	var/datum/job/job_type
 
-	/// A list of factions that this mob is currently in, for hostile mob targetting, amongst other things
-	var/list/faction = list(FACTION_NEUTRAL)
+	faction = list(FACTION_NEUTRAL)
 
 	///The last mob/living/carbon to push/drag/grab this mob (exclusively used by slimes friend recognition)
 	var/mob/living/carbon/LAssailant = null
@@ -238,7 +244,9 @@
 	var/list/attack_grunts = null
 	var/list/takedamage_grunts = null
 
+	/// ONLY USED FOR INITIALIZING, DO NOT CHECK OR MODIFY DIRECTLY. USE TRAIT_UNPARRYING
 	var/canparry = FALSE
+	/// ONLY USED FOR INITIALIZING, DO NOT CHECK OR MODIFY DIRECTLY. USE TRAIT_UNDODGING
 	var/candodge = FALSE
 
 	var/dodge_sound = 'sound/combat/dodge.ogg'
@@ -279,7 +287,6 @@
 
 	var/obj/effect/spell_rune/spell_rune
 	var/datum/intent/curplaying
-	var/accent = ACCENT_DEFAULT
 	var/cmode_timer
 	var/monitor_key
 

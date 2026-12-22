@@ -151,6 +151,18 @@
 	hammers_per_item = 7
 	craftdiff = 4
 
+/datum/artificer_recipe/weapons/hunting_crossbow
+	name = "Hunting Crossbow (+1 Iron) (+2 Sinew Fibers) (+1 Tail Bone)"
+	required_item = /obj/item/natural/wood/plank
+	created_item = /obj/item/gun/ballistic/bow/cross/hunt
+	additional_items = list(
+	/obj/item/ingot/iron = 1,
+	/obj/item/natural/fibers/sinew = 2,
+	/obj/item/alch/bone = 1
+	)
+	hammers_per_item = 7
+	craftdiff = 3
+
 /datum/artificer_recipe/weapons/harpoon_gun
 	name = "Harpoon Gun (+1 Chain) (+2 Metal Gear) (+2 Bronze)"
 	required_item = /obj/item/ingot/steel
@@ -231,7 +243,7 @@
 /datum/artificer_recipe/contraptions/advanced_ingot_mold
 	name = "Advanced Ingot Mold (+1 Ingot Mold) (+1 Metal Gear) (+1 Bucket)"
 	required_item = /obj/item/ingot/bronze
-	additional_items = list(/obj/item/mould/ingot = 1, /obj/item/gear/metal = 1, /obj/item/reagent_containers/glass/bucket/wooden = 1)
+	additional_items = list(/obj/item/mould/ingot = 1, /obj/item/gear/metal = 1, /obj/item/reagent_containers/glass/bucket = 1)
 	created_item = /obj/item/mould/ingot/advanced
 	hammers_per_item = 6
 	craftdiff = 3
@@ -307,23 +319,49 @@
 	craftdiff = 2
 	created_amount = 4
 
+/datum/artificer_recipe/ammo/lead_pellet
+	name = "Pellet shots 4x"
+	hammers_per_item = 4
+	created_item = /obj/item/ammo_casing/caseless/pelletshot
+	required_item = /obj/item/ingot/tin
+	craftdiff = 2
+	created_amount = 4
+
 /datum/artificer_recipe/ammo/bolts
-	name = "Crossbow Bolts 5x (+1 Iron)"
+	name = "Crossbow Bolts 20x (+1 Iron)"
 	required_item = /obj/item/natural/wood/plank
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/ammo_casing/caseless/bolt
 	hammers_per_item = 6
 	craftdiff = 2
-	created_amount = 5
+	created_amount = 20
+
+/datum/artificer_recipe/ammo/bolts/broadbolt
+	name = "Crossbow Broadhead Bolts 20x (+1 Iron)"
+	required_item = /obj/item/natural/wood/plank
+	additional_items = list(/obj/item/ingot/iron)
+	created_item = /obj/item/ammo_casing/caseless/bolt/broadhead
+	hammers_per_item = 6
+	craftdiff = 2
+	created_amount = 20
 
 /datum/artificer_recipe/ammo/arrows
-	name = "Arrows 5x (+1 Iron)"
+	name = "Arrows 20x (+1 Iron)"
 	required_item = /obj/item/natural/wood/plank
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/ammo_casing/caseless/arrow
 	hammers_per_item = 6
 	craftdiff = 2
-	created_amount = 5
+	created_amount = 20
+
+/datum/artificer_recipe/ammo/arrows/broadarrow
+	name = "Broadhead Arrows 20x (+1 Iron)"
+	required_item = /obj/item/natural/wood/plank
+	additional_items = list(/obj/item/ingot/iron)
+	created_item = /obj/item/ammo_casing/caseless/arrow/broadhead
+	hammers_per_item = 6
+	craftdiff = 2
+	created_amount = 20
 
 /datum/artificer_recipe/ammo/arrows/pyro
 	name = "Fire Arrows 5x (+1 Iron) (+1 Blast Powder)"
@@ -494,6 +532,21 @@
 	required_item = /obj/item/ingot/silver
 	created_item = /obj/item/clothing/neck/psycross/silver/divine
 
+/datum/artificer_recipe/psycross/matthios
+	name = "Matthios Psycross"
+	required_item = /obj/item/ingot/gold
+	created_item = /obj/item/clothing/neck/psycross/matthios
+
+/datum/artificer_recipe/psycross/graggar
+	name = "Graggar Psycross"
+	required_item = /obj/item/ingot/gold
+	created_item = /obj/item/clothing/neck/psycross/graggar
+
+/datum/artificer_recipe/psycross/baotha
+	name = "Baotha Psycross"
+	required_item = /obj/item/ingot/gold
+	created_item = /obj/item/clothing/neck/psycross/baotha
+
 /datum/artificer_recipe/psycross/noc
 	name = "Noc Psycross"
 	required_item = /obj/item/ingot/silver
@@ -503,6 +556,11 @@
 	name = "Astrata Psycross"
 	required_item = /obj/item/ingot/silver
 	created_item = /obj/item/clothing/neck/psycross/silver/divine/astrata
+
+/datum/artificer_recipe/psycross/astrata_silver
+	name = "Silvered Astrata Psycross"
+	required_item = /obj/item/ingot/silver
+	created_item = /obj/item/clothing/neck/psycross/silver/divine/astrata/real_silver
 
 /datum/artificer_recipe/psycross/dendor
 	name = "Dendor Psycross"

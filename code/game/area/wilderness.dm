@@ -12,7 +12,9 @@
 	soundenv = 15
 	/*ambush_times = list(NIGHT,DAWN,DUSK,DAY)
 	ambush_types = list(
-				/turf/open/floor/grass)
+		/turf/open/floor/grass,
+		/turf/open/floor/dirt,
+	)
 
 	ambush_mobs = list(
 		new /datum/ambush_config/wolf_pack = 15,
@@ -41,6 +43,17 @@
 	first_time_text = "Thatchwood Outpost"
 	threat_region = THREAT_REGION_NORTHERN_GROVE
 
+/area/outdoors/wilderness/beside_thatchwood
+
+/area/outdoors/wilderness/north
+	name = "Northern Murderwood"
+/area/outdoors/wilderness/east
+	name = "Eastern Murderwood"
+/area/outdoors/wilderness/south
+	name = "Southern Murderwood"
+/area/outdoors/wilderness/central
+	name = "Central Murderwood"
+
 /area/outdoors/wilderness/outpost/salem
 	name = "salem outpost"
 	first_time_text = "Salem Outpost"
@@ -49,13 +62,13 @@
 	name = "indoors - wilderness"
 	icon = 'icons/turf/areas/forest.dmi'
 	icon_state = "indoorwild"
+	droning_index = DRONING_INDOORS
+	droning_index_night = DRONING_INDOORS
 
 /area/indoors/wilderness/tavern
 	name = "fermented cackleberry"
 	icon_state = "tavern"
 	first_time_text = "The Fermented Cackleberry"
-	droning_index = DRONING_INDOORS
-	droning_index_night = DRONING_INDOORS
 	background_track = "sound/blank.ogg"
 	background_track_dusk = "sound/blank.ogg"
 	background_track_night = "sound/blank.ogg"
@@ -89,6 +102,13 @@
 	background_track_night = null
 	converted_type = /area/outdoors/exposed/magiciantower
 
+/area/indoors/wilderness/saint_crypt
+	name = "Saint's Rest"
+	icon_state = "saint_crypt"
+	ambient_index = AMBIENCE_DUNGEON
+	ambient_index_night = AMBIENCE_DUNGEON
+	background_track = 'sound/music/area/churchnight.ogg'
+	first_time_text = "SAINT'S REST"
 
 /area/outdoors/wilderness/safe
 	ambush_mobs = null

@@ -25,14 +25,14 @@
 
 /obj/item/ammo_casing/caseless/bolt/poison/Initialize(mapload, ...)
 	. = ..()
-	reagents.add_reagent(/datum/reagent/berrypoison, 2)
+	reagents.add_reagent(/datum/reagent/poison/berry, 2)
 
 /obj/item/ammo_casing/caseless/bolt/poison/potent
 	desc = "A bolt coated with a potent poison."
 
 /obj/item/ammo_casing/caseless/bolt/poison/potent/Initialize(mapload, ...)
 	. = ..()
-	reagents.add_reagent(/datum/reagent/strongpoison, 2)
+	reagents.add_reagent(/datum/reagent/poison/doom, 2)
 
 /obj/item/ammo_casing/caseless/bolt/pyro
 	name = "pyroclastic bolt"
@@ -44,6 +44,18 @@
 	. = ..()
 	RemoveElement(/datum/element/tipped_item)
 	qdel(reagents)
+
+/obj/item/ammo_casing/caseless/bolt/bonesinew
+	name = "bone bolt"
+	desc = "A bolt made from bone and wood, heldfast by tight sinew fiber."
+	icon_state = "bonebolt"
+	projectile_type = /obj/projectile/bullet/reusable/bolt/bonesinew
+
+/obj/item/ammo_casing/caseless/bolt/broadhead
+	name = "broadhead bolt"
+	desc = "A bolt with a broad head, meant for hunting- Or killing those without armor."
+	icon_state = "ibroadbolt"
+	projectile_type = /obj/projectile/bullet/reusable/bolt/broadhead
 
 /obj/item/ammo_casing/caseless/bolt/holy
 	name = "sunderbolt"

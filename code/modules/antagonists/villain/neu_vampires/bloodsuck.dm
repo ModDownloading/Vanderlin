@@ -16,7 +16,7 @@
 		return 0
 	if(!force && !COOLDOWN_FINISHED(src, drinkblood_use))
 		return 0
-	if(HAS_TRAIT(victim, TRAIT_HUSK) || (NOBLOOD in victim.dna?.species?.species_traits) || victim.blood_volume <= 0)
+	if(HAS_TRAIT(victim, TRAIT_HUSK) || !CAN_HAVE_BLOOD(victim) || !victim.get_blood_volume())
 		to_chat(src, span_warning("Sigh. No blood."))
 		return 0
 	var/datum/antagonist/vampire/VDrinker = mind?.has_antag_datum(/datum/antagonist/vampire)
@@ -34,7 +34,10 @@
 		human_victim.add_bite_animation()
 
 	for(var/atom/I in victim.get_equipped_items())
-		var/datum/enchantment/silver/ench = SSenchantment.get_enchantment(I, /datum/enchantment/silver)
+		var/datum/enchantment/on_hit/truesilver/true_ench = SSenchantment.get_enchantment(I, /datum/enchantment/on_hit/truesilver)
+		if(true_ench?.on_bite(I, src))
+			return 0
+		var/datum/enchantment/on_hit/silver/ench = SSenchantment.get_enchantment(I, /datum/enchantment/on_hit/silver)
 		if(ench?.on_bite(I, src))
 			return 0
 
@@ -46,15 +49,24 @@
 				message_admins("[ADMIN_LOOKUPFLW(src)] successfully Diablerized [ADMIN_LOOKUPFLW(victim)]")
 				log_attack("[key_name(src)] successfully Diablerized [key_name(victim)].")
 				to_chat(src, span_danger("I have consumed my kindred!"))
+				to_chat(victim, span_userdanger("One of the kindred have consumed me! I share part of their mind now."))
 				victim.death()
+				//copied from the profane dagger
+				var/mob/living/simple_animal/shade/soulstone_spirit = new /mob/living/simple_animal/shade(src)
+				soulstone_spirit.AddComponent(/datum/component/soulstoned, src)
+				soulstone_spirit.name = src.real_name //To imitate a vampire going insane through diablerism, the spirit of the consumed can still speak out loud
+				soulstone_spirit.real_name = victim.real_name
+				soulstone_spirit.PossessByPlayer(victim.key)
+				soulstone_spirit.cancel_camera()
+				src.maxbloodpool += 500 //increase bloodpool from diablerism
 				return 0
 			else
 				to_chat(src, span_userdanger("<b>YOU TRY TO COMMIT DIABLERIE ON [victim].</b>"))
 				used_vitae = min(250, victim.bloodpool)
 
-	drink_amt = min(victim.blood_volume, drink_amt)
+	drink_amt = min(victim.get_blood_volume(), drink_amt)
 	if(ingest)
-		drink_amt = victim.transfer_blood_impurities(reagents, drink_amt, 1.5, src)
+		drink_amt = victim.transfer_blood_impurities(reagents, drink_amt, 1.5)
 	if(used_vitae > 0)
 		var/datum/blood_type/victim_blood = victim.get_blood_type()
 		var/list/blood_data = victim_blood?.get_blood_data(victim)
@@ -63,7 +75,7 @@
 		clan?.handle_bloodsuck(src, blood_data?["preferences"])
 		adjust_bloodpool(used_vitae)
 		victim.adjust_bloodpool(-used_vitae)
-	victim.adjust_bloodvolume(-drink_amt)
+	victim.adjust_blood_volume(-drink_amt)
 
 	playsound(src, 'sound/misc/drink_blood.ogg', 100, FALSE, -4)
 
@@ -74,7 +86,7 @@
 	return drink_amt
 
 /mob/living/carbon/human/proc/vampire_conversion_prompt(mob/living/carbon/sire)
-	if(HAS_TRAIT(src, "offered_vampirism"))
+	if(HAS_TRAIT(src, TRAIT_VAMP_OFFERED))
 		return // my testing allowed to double up the prompts, so just incase
 	if(!istype(sire?.mind?.has_antag_datum(/datum/antagonist/vampire), /datum/antagonist/vampire) || !sire.clan)
 		return
@@ -88,13 +100,13 @@
 				to_chat(sire, span_warning("[src]'s soul is beyond your grasp."))
 				return
 
-	ADD_TRAIT(src, "offered_vampirism", INNATE_TRAIT)
+	ADD_TRAIT(src, TRAIT_VAMP_OFFERED, INNATE_TRAIT)
 	if(is_antag_banned(client_victim.ckey, ROLE_VAMPIRE))
 		to_chat(sire, span_warning("[src] could not be sired."))
 		return
 
-	var/datum/clan/C = sire.clan
-	var/choice = tgui_alert(client_victim, "You have been offered the immortal blessing. Take it, or perish.", "THE CURSE OF KAIN", list("I ACCEPT", "TO NECRA"), timeout = 15 SECONDS)
+	var/datum/clan/sire_clan = sire.clan
+	var/choice = tgui_alert(client_victim, "You have been offered the immortal blessing. Take it, or perish. (Refusal will result in permanent death)", "THE CURSE OF KAIN", list("I ACCEPT", "TO NECRA"), timeout = 15 SECONDS)
 	if(QDELETED(src))
 		return
 	if(choice != "I ACCEPT")
@@ -107,7 +119,12 @@
 		return
 	grab_ghost(TRUE, TRUE)
 	revive((HEAL_DAMAGE|HEAL_AFFLICTIONS|HEAL_LIMBS|HEAL_WOUNDS|HEAL_ORGANS), 500, TRUE)
-	mind.add_antag_datum(new /datum/antagonist/vampire(C, TRUE))
+	var/antag_datum = /datum/antagonist/vampire
+	if(istype(sire_clan, /datum/clan/niteguard))
+		antag_datum = /datum/antagonist/vampire/niteguard
+	mind.add_antag_datum(new antag_datum(sire_clan , TRUE))
+	var/datum/clan_hierarchy_node/new_clan_position = sire_clan.create_position(pick(sire_clan.new_members_titles), "A new member of clan [sire_clan.name]", sire.clan_position, 1)
+	new_clan_position.assign_member(src)
 	set_bloodpool(500)
 	visible_message(span_danger("Some dark energy begins to flow into [src]..."))
 	visible_message(span_red("[src] rises as a new spawn!"))

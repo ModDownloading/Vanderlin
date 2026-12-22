@@ -6,7 +6,8 @@
 #define COMSIG_MOVABLE_POST_THROW "movable_post_throw"			//from base of atom/movable/throw_at(): (datum/thrownthing, spin)
 ///from base of datum/thrownthing/finalize(): (obj/thrown_object, datum/thrownthing) used for when a throw is finished
 #define COMSIG_MOVABLE_THROW_LANDED "movable_throw_landed"
-#define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit" 			//from base of atom/movable/onTransitZ(): (old_z, new_z)
+///from base of atom/movable/onTransitZ(): (turf/old_turf, turf/new_turf)
+#define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit"
 /// from /atom/movable/can_z_move(): (turf/start, turf/destination)
 #define COMSIG_CAN_Z_MOVE "movable_can_z_move"
 	/// Return to block z movement
@@ -35,14 +36,13 @@
 ///from base of atom/movable/setGrabState(): (newstate)
 #define COMSIG_MOVABLE_SET_GRAB_STATE "living_set_grab_state"
 
+///from /atom/movable/proc/buckle_mob(): (mob/living/M, force, check_loc, buckle_mob_flags)
+#define COMSIG_MOVABLE_PREBUCKLE "prebuckle" // this is the last chance to interrupt and block a buckle before it finishes
+	#define COMPONENT_BLOCK_BUCKLE (1<<0)
 ///from base of atom/movable/buckle_mob(): (mob, force)
 #define COMSIG_MOVABLE_BUCKLE "buckle"
 ///from base of atom/movable/unbuckle_mob(): (mob, force)
 #define COMSIG_MOVABLE_UNBUCKLE "unbuckle"
-
-///from /atom/movable/proc/buckle_mob(): (mob/living/M, force, check_loc, buckle_mob_flags)
-#define COMSIG_MOVABLE_PREBUCKLE "prebuckle" // this is the last chance to interrupt and block a buckle before it finishes
-	#define COMPONENT_BLOCK_BUCKLE (1<<0)
 
 ///from /atom/movable/proc/buckle_mob(): (buckled_movable)
 #define COMSIG_MOB_BUCKLED "mob_buckle"
@@ -52,7 +52,6 @@
 ///from /obj/vehicle/proc/driver_move, caught by the riding component to check and execute the driver trying to drive the vehicle
 #define COMSIG_RIDDEN_DRIVER_MOVE "driver_move"
 	#define COMPONENT_DRIVER_BLOCK_MOVE (1<<0)
-
 
 #define COMSIG_MOB_OVERLAY_FORCE_REMOVE "mob_overlay_force_remove"
 #define COMSIG_MOB_OVERLAY_FORCE_UPDATE "mob_overlay_force_update"

@@ -6,7 +6,7 @@
 #define ACCENT_TIEFLING "Tiefling Accent"
 #define ACCENT_HORC "Half-Orc Accent"
 #define ACCENT_TRITON "Triton Accent"
-#define ACCENT_GRENZ "Grenzelhoft Acccent"
+#define ACCENT_GRENZ "Grenzelhoft Accent"
 #define ACCENT_PIRATE "Pirate Accent"
 #define ACCENT_MIDDLE_SPEAK "Middle Speak (Old Half-Orc)"
 #define ACCENT_ZALAD "Zalad Accent"
@@ -15,6 +15,7 @@
 #define ACCENT_ROUSMAN "Ratty Accent"
 #define ACCENT_WINTERMARE "Wintermare Accent"
 #define ACCENT_OSSLAND "Ossland Accent"
+#define ACCENT_ROCKHILL "Rockhill Accent"
 
 GLOBAL_LIST_INIT(accent_list, list(
 	ACCENT_NONE = list(),
@@ -34,4 +35,18 @@ GLOBAL_LIST_INIT(accent_list, list(
 	ACCENT_ROUSMAN = strings("accents/rousman_replacement.json", "rous"),
 	ACCENT_WINTERMARE = strings("accents/wintermare_replacement.json", "wintermare"),
 	ACCENT_OSSLAND = strings("accents/ossland_replacement.json", "ossland"),
+	ACCENT_ROCKHILL = strings("accents/rockhill_replacement.json", "rockhill"),
+))
+
+// exists to help with finding out what language should not apply the accent
+GLOBAL_LIST_INIT(accent_languages_blacklist, list(
+	ACCENT_DWARF = /datum/language/dwarvish,
+	ACCENT_DELF = /datum/language/elvish,
+	ACCENT_ELF = /datum/language/elvish,
+	ACCENT_TIEFLING = /datum/language/hellspeak,
+	ACCENT_HORC = /datum/language/orcish,
+	ACCENT_TRITON = /datum/language/deepspeak,
+	ACCENT_GRENZ = list(/datum/language/newpsydonic, /datum/language/oldpsydonic),
+	ACCENT_ZALAD = /datum/language/zalad,
+	ACCENT_WINTERMARE = /datum/language/elvish
 ))

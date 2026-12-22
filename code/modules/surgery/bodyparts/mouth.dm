@@ -37,7 +37,7 @@
 
 /obj/item/natural/bundle/teeth/gold
 	name = "pile of gold teeth"
-	desc = "A digusting pile of bleeding gold teeth."
+	desc = "A digusting pile of gold teeth."
 	icon = 'icons/obj/surgery.dmi'
 	stackname = "teeth"
 	bundle_verb = "pile"
@@ -101,7 +101,7 @@
 
 /obj/item/bodypart/mouth
 	name = "jaw"
-	desc = "I have no mouth and i must scream."
+	desc = "I have no mouth and I must scream."
 	icon = 'icons/obj/surgery.dmi'
 	icon_state = "jaw"
 	base_icon_state = "jaw"
@@ -122,6 +122,9 @@
 	var/list/obj/item/natural/bundle/teeth/teeth = null
 	///our default tooth
 	var/default_tooth = /obj/item/natural/bundle/teeth
+
+/obj/item/bodypart/mouth/gold
+	default_tooth = /obj/item/natural/bundle/teeth/gold
 
 /obj/item/bodypart/mouth/Initialize(mapload)
 	. = ..()
@@ -287,8 +290,6 @@
 		teeth_mod = new()
 		if(owner)
 			teeth_mod.add_speech_modifier(owner)
-	if(owner)
-		owner.Stun(2 SECONDS)
 	update_limb_efficiency()
 	return dropped
 
@@ -315,8 +316,10 @@
 	else
 		damage = 12
 
+	/*
 	if(human.mind?.has_antag_datum(/datum/antagonist/werewolf))
 		damage *= 2
+	*/
 
 	if(used_con >= 11)
 		damage = max(damage * (1 + ((used_con - 10) * 0.03)), 1)

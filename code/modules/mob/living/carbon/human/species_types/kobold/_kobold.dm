@@ -50,7 +50,7 @@
 	default_color = "FFFFFF"
 
 	species_traits = list(NO_UNDERWEAR)
-	inherent_traits = list(TRAIT_TINY, TRAIT_DARKVISION)
+	inherent_traits = list(TRAIT_TINY)
 
 	statsheet_male = /datum/attribute_holder/sheet/job/species/kobold
 
@@ -63,7 +63,7 @@
 
 	changesource_flags = WABBAJACK
 
-	native_language = "Gutter"
+	forced_native_accent = ACCENT_KOBOLD
 
 	limbs_icon_m = 'icons/roguetown/mob/bodies/f/kobold.dmi'
 	limbs_icon_f = 'icons/roguetown/mob/bodies/f/kobold.dmi'
@@ -133,26 +133,24 @@
 
 /datum/species/kobold/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
-	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	if(hungry_hungry_kobold)
 		C.AddComponent(/datum/component/abberant_eater, DIET_KOBOLD, FALSE, DIET_TURF_KOBOLD, _keeps_items = TRUE)
 	C.grant_language(/datum/language/common)
+	C.grant_language(/datum/language/kobold)
+	to_chat(C, "<span class='info'>I can speak Utterances with ,k before my speech.</span>")
 
 /datum/species/kobold/on_species_loss(mob/living/carbon/C)
 	. = ..()
 	if(hungry_hungry_kobold)
-		var/datum/component/abberant_eater = C.GetComponent(/datum/component/abberant_eater)
-		if(abberant_eater)
-			abberant_eater.RemoveComponent()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
+		qdel(GetComponent(/datum/component/abberant_eater))
 	C.remove_language(/datum/language/common)
+	C.remove_language(/datum/language/kobold)
 
 /datum/species/kobold/check_roundstart_eligible()
 	return TRUE
 
 /datum/species/kobold/after_creation(mob/living/carbon/C)
 	..()
-	C.dna.species.accent_language = C.dna.species.get_accent(native_language, 1)
 
 /datum/species/kobold/spec_life(mob/living/carbon/human/H)
 	. = ..()
@@ -176,14 +174,8 @@
 		"Icepack" = SKIN_COLOR_ICEPACK,
 	))
 
-/datum/species/kobold/get_possible_names(gender = MALE)
-	var/static/list/male_names = file2list('strings/rt/names/dwarf/dwarmm.txt')
-	var/static/list/female_names = file2list('strings/rt/names/dwarf/dwarmf.txt')
-	return (gender == FEMALE) ? female_names : male_names
-
-/datum/species/kobold/get_possible_surnames(gender = MALE)
-	var/static/list/last_names = file2list('strings/rt/names/dwarf/dwarmlast.txt')
-	return last_names
+/datum/species/kobold/get_possible_names(gender)
+	return file2list('strings/rt/names/other/kobold.txt')
 
 #undef DIET_TURF_KOBOLD
 #undef DIET_KOBOLD

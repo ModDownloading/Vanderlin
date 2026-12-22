@@ -16,13 +16,13 @@
 
 /datum/intent/orison/touch
 	reach = 7
-	name = "touch"
-	icon_state = "intouch"
+	name = "voice"
+	icon_state = "invoice"
 
 /datum/intent/orison/light
 	reach = 1
-	name = "use"
-	icon_state = "inuse"
+	name = "light"
+	icon_state = "inlight"
 
 /datum/action/cooldown/spell/undirected/touch/orison
 	name = "Orison"
@@ -30,9 +30,8 @@
 	button_icon_state = "thaumaturgy"
 	can_cast_on_self = TRUE
 
-	spell_type = SPELL_MIRACLE
+	spell_type = SPELL_DIVINE_MIRACLE
 	associated_skill = /datum/attribute/skill/magic/holy
-	school = SCHOOL_TRANSMUTATION
 
 	cooldown_time = 3 MINUTES
 
@@ -40,6 +39,11 @@
 	draw_message = "I calm my mind and prepare to draw upon an orison."
 	drop_message = "I return my mind to the now."
 	charges = 6
+
+/datum/action/cooldown/spell/undirected/touch/orison/unholy
+	name = "Dark Orison"
+	spell_type = SPELL_UNHOLY_MIRACLE
+	antimagic_flags = MAGIC_RESISTANCE_UNHOLY
 
 /datum/action/cooldown/spell/undirected/touch/orison/can_cast_spell(feedback)
 	. = ..()
@@ -181,7 +185,7 @@
 	if(user && associated_skill)
 		var/skill_level = GET_MOB_SKILL_VALUE(user, associated_skill)
 		if(skill_level <= SKILL_LEVEL_EXPERT)
-			adjust_experience(user, associated_skill, base_xp)
+			user.adjust_experience(associated_skill, base_xp)
 
 /datum/action/cooldown/spell/undirected/touch/orison/lesser
 	name = "Lesser Orison"
@@ -216,15 +220,15 @@
 			if (upd)
 				M.update_damage_overlays()
 
-/datum/reagent/water/blessed/reaction_mob(mob/living/M, method=TOUCH, reac_volume)
-	if (!istype(M))
+/datum/reagent/water/blessed/expose_mob(mob/living/exposed_mob, methods = TOUCH, reac_volume)
+	if (!istype(exposed_mob))
 		return ..()
 
-	if (method & TOUCH)
-		if (M.mob_biotypes & MOB_UNDEAD)
-			M.adjustFireLoss(2*reac_volume, 0)
-			M.visible_message(span_warning("[M] erupts into angry fizzling and hissing!"), span_warning("BLESSED WATER!!! IT BURNS!!!"))
-			M.emote("scream")
+	if (methods & TOUCH)
+		if (exposed_mob.mob_biotypes & MOB_UNDEAD)
+			exposed_mob.adjustFireLoss(2*reac_volume, 0)
+			exposed_mob.visible_message(span_warning("[exposed_mob] erupts into angry fizzling and hissing!"), span_warning("BLESSED WATER!!! IT BURNS!!!"))
+			exposed_mob.emote("scream")
 
 	return ..()
 

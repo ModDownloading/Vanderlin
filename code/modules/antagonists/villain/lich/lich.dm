@@ -5,12 +5,13 @@
 		STAT_CONSTITUTION = 5,
 		STAT_ENDURANCE = -1,
 		STAT_SPEED = -1,
-		/datum/attribute/skill/misc/reading = 60,
+		/datum/attribute/skill/educated/reading = 60,
 		/datum/attribute/skill/craft/alchemy = 60,
 		/datum/attribute/skill/craft/crafting = 10,
 		/datum/attribute/skill/magic/arcane = 50,
+		/datum/attribute/skill/magic/arcane/death = 60,
 		/datum/attribute/skill/misc/riding = 40,
-		/datum/attribute/skill/combat/polearms = 40,
+		/datum/attribute/skill/combat/polearms/staves = 40,
 		/datum/attribute/skill/combat/wrestling = 30,
 		/datum/attribute/skill/combat/unarmed = 10,
 		/datum/attribute/skill/combat/swords = 20,
@@ -19,7 +20,7 @@
 		/datum/attribute/skill/misc/climbing = 10,
 		/datum/attribute/skill/misc/athletics = 10,
 
-		/datum/attribute/skill/labor/mathematics = 40
+		/datum/attribute/skill/educated/mathematics = 40
 	)
 
 /datum/antagonist/lich
@@ -46,7 +47,7 @@
 		TRAIT_NOPAIN,
 		TRAIT_TOXIMMUNE,
 		TRAIT_STEELHEARTED,
-		TRAIT_NOSLEEP,
+		TRAIT_SLEEPIMMUNE,
 		TRAIT_INHUMENCAMP,
 		TRAIT_NOMOOD,
 		TRAIT_NOLIMBDISABLE,
@@ -55,13 +56,15 @@
 		TRAIT_SEEPRICES,
 		TRAIT_CRITICAL_RESISTANCE,
 		TRAIT_HEAVYARMOR,
+		TRAIT_MEDIUMARMOR,
 		TRAIT_CABAL,
 		TRAIT_DEATHSIGHT,
+		TRAIT_NO_ORGAN_PROCESS,
 	)
 
 	var/list/spells = list(
 		/datum/action/cooldown/spell/projectile/fireball,
-		/datum/action/cooldown/spell/projectile/blood_bolt,
+		/datum/action/cooldown/spell/projectile/blood_bolt/arcyne,
 		/datum/action/cooldown/spell/projectile/sickness,
 		/datum/action/cooldown/spell/projectile/fetch,
 		/datum/action/cooldown/spell/undirected/arcyne_eye,
@@ -92,15 +95,41 @@
 	lich.update_age_stats(lich.age, TRUE)
 	skele_look()
 	equip_lich()
+	add_verb(lich, /mob/living/carbon/human/proc/lich_self_destruct)
+
+/mob/living/carbon/human/proc/lich_self_destruct()
+	set name = "Self Destruct"
+	set category = "RoleUnique.Lich"
+
+	var/confirm = tgui_alert(usr, "Confirm Self Destruct", "Confirm", DEFAULT_INPUT_CONFIRMATIONS)
+	if(confirm != CHOICE_CONFIRM)
+		return
+	death(FALSE)
+	message_admins("Lich [key_name_admin(usr)] self-destructed.")
+	log_game("Lich [key_name(usr)] self-destructed.")
+
+	var/turf/targetturf = get_turf(usr)
+	var/last_dist = 0
+	for(var/turf/T as anything in spiral_range_turfs(4, targetturf))
+		if(!T)
+			continue
+		var/dist = get_dist(targetturf, T)
+		if(dist > last_dist)
+			last_dist = dist
+			sleep(2 + min(4 - last_dist, 12) * 0.5) //gets faster
+		new /obj/effect/temp_visual/target/lightning(T)
 
 /datum/antagonist/lich/on_removal()
 	var/mob/living/lich_mob = owner.current
 	lich_mob.remove_spells(source = src)
 	UnregisterSignal(lich_mob, COMSIG_LIVING_DEATH)
+	remove_verb(lich_mob, /mob/living/carbon/human/proc/lich_self_destruct)
+	return ..()
 
 /datum/antagonist/lich/greet()
 	. = ..()
 	to_chat(owner.current, span_userdanger("The secret of immortality is mine, but this is not enough. A thousand lichdoms have risen and fallen over the eras. Mine will be the one to last."))
+	to_chat(owner.current, span_userdanger("I can forcibly sever my connection to the mortal plane and restore at a phylactery by Self Destructing. (This is a verb in the Role Unique tab)"))
 	owner.announce_objectives()
 	owner.current.playsound_local(get_turf(owner.current), 'sound/music/lichintro.ogg', 80, FALSE, pressure_affected = FALSE)
 
@@ -121,26 +150,30 @@
 	L.mana_pool.set_intrinsic_recharge(MANA_SOULS)
 	L.mana_pool.ethereal_recharge_rate += 0.2
 
-	L.cmode_music = 'sound/music/cmode/antag/CombatLich.ogg'
-	if(prob(10))
-		L.cmode_music = 'sound/music/cmode/antag/combat_evilwizard.ogg'
-	L.faction = list(FACTION_UNDEAD)
-	if(length(L.quirks))
-		L.clear_quirks()
+	ADD_TRAIT(L, TRAIT_NOBLOOD, TRAIT_GENERIC)
+
+	L.set_faction(list(FACTION_UNDEAD))
 	L.mob_biotypes |= MOB_UNDEAD
-	L.dna.species.species_traits |= NOBLOOD
-	L.grant_undead_eyes()
+	L.dna.species.inherent_traits |= TRAIT_NOBLOOD
 	L.skeletonize(FALSE)
+	L.grant_undead_eyes()
+
 	L.equipOutfit(/datum/outfit/lich)
 	L.set_patron(/datum/patron/inhumen/zizo)
 
+	L.cmode_music = 'sound/music/cmode/antag/CombatLich.ogg'
+	if(prob(10))
+		L.cmode_music = 'sound/music/cmode/antag/combat_evilwizard.ogg'
+	if(length(L.quirks))
+		L.clear_quirks()
+
 /datum/outfit/lich/pre_equip(mob/living/carbon/human/H)
 	..()
-	head = /obj/item/clothing/head/helmet/skullcap/cult
+	head = /obj/item/clothing/head/helmet/skullcap/magus
 	pants = /obj/item/clothing/pants/chainlegs
 	shoes = /obj/item/clothing/shoes/shortboots
 	neck = /obj/item/clothing/neck/chaincoif
-	armor = /obj/item/clothing/shirt/robe/necromancer
+	armor = /obj/item/clothing/shirt/robe/magus
 	shirt = /obj/item/clothing/shirt/tunic/colored
 	wrists = /obj/item/clothing/wrists/bracers
 	gloves = /obj/item/clothing/gloves/chain
@@ -149,16 +182,18 @@
 	beltr = /obj/item/reagent_containers/glass/bottle/manapot
 	beltl = /obj/item/weapon/knife/dagger/steel
 	r_hand = /obj/item/weapon/polearm/woodstaff
+	backpack_contents = list(
+		/obj/item/spellbook/expert/starter/death = 1
+	)
 
 	H.attributes?.add_sheet(/datum/attribute_holder/sheet/job/lich)
 
-	H.adjust_spell_points(17) //Same as CM - Until they receive their spellbook.
+	H.adjust_technique_mastery_points(12)
+	H.adjust_form_mastery_points(20)
+	H.AddComponent(/datum/component/spell_modifier, list(), list(), list(FORM_DEATH = 2))
 	H.grant_language(/datum/language/undead)
-	if(H.dna?.species)
-		H.dna.species.native_language = "Zizo Chant"
-		H.dna.species.accent_language = H.dna.species.get_accent(H.dna.species.native_language)
 	H.dna.species.soundpack_m = new /datum/voicepack/lich()
-	H.ambushable = FALSE
+	ADD_TRAIT(H, TRAIT_NOAMBUSH, JOB_TRAIT)
 
 	addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, choose_name_popup), ROLE_LICH), 5 SECONDS)
 
@@ -232,7 +267,7 @@
 
 	lich_mob.skeletonize(FALSE)
 
-	lich_mob.faction = list(FACTION_UNDEAD)
+	lich_mob.set_faction(list(FACTION_UNDEAD))
 	if(length(lich_mob.quirks))
 		lich_mob.clear_quirks()
 	lich_mob.mob_biotypes |= MOB_UNDEAD
@@ -242,8 +277,8 @@
 /obj/item/phylactery
 	name = "phylactery"
 	desc = "Looks like it is filled with some intense power."
-	icon = 'icons/obj/wizard.dmi'
-	icon_state = "soulstone"
+	icon = 'icons/roguetown/items/gems.dmi'
+	icon_state = "necro_crystal"
 	item_state = "electronic"
 	lefthand_file = 'icons/mob/inhands/misc/devices_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/misc/devices_righthand.dmi'

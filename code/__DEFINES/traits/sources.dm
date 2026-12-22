@@ -3,6 +3,7 @@
 #define TRAIT_GENERIC "generic"
 #define UNCONSCIOUS_TRAIT "unconscious"
 #define EYE_DAMAGE "eye_damage"
+#define EAR_DAMAGE "ear_damage"
 #define OBESITY_TRAIT "obesity"
 /// Granted by spells
 #define MAGIC_TRAIT "magic"
@@ -12,6 +13,7 @@
 #define ORGAN_TRAIT "organ"
 #define CRIT_TRAIT "crit"
 #define ASYSTOLE_TRAIT "no_pulse"
+#define GERM_LEVEL_TRAIT "germ_level"
 /// Set on roundstart, not removed unless via admins
 #define ROUNDSTART_TRAIT "roundstart"
 #define JOB_TRAIT "job"
@@ -29,6 +31,7 @@
 #define VEHICLE_TRAIT "vehicle"
 /// For traits that an item should always have
 #define INNATE_TRAIT "innate"
+#define STOCK_TRAIT "stock_trait"
 #define CRIT_HEALTH_TRAIT "crit_health"
 #define OXYLOSS_TRAIT "oxyloss"
 #define BLOODLOSS_TRAIT "bloodloss"
@@ -54,10 +57,12 @@
 #define BE_SPECIAL_TRAIT "be-special"
 /// trait associated with triumph buys
 #define TRIUMPH_TRAIT "triumph"
-/// trait assoicated with quirks
+/// trait associated with quirks
 #define QUIRK_TRAIT "quirk"
-/// trait assoicated with personal objectives
+/// trait associated with personal objectives
 #define OBJECTIVE_TRAIT "objective"
+/// trait associated with spawn protection
+#define HUGBOX_TRAIT	"hugbox"
 
 // unique trait sources, still defines
 #define TRAIT_BESTIALSENSE "bestial-sense"
@@ -71,6 +76,8 @@
 #define STASIS_MUTE "stasis"
 #define GENETICS_SPELL "genetics_spell"
 #define EYES_COVERED "eyes_covered"
+#define NO_EARS "no_ears"
+#define EYES_TINTED	"eyes_tinted"
 #define CULT_EYES "cult_eyes"
 #define TRAIT_SANTA "santa"
 #define SCRYING_ORB "scrying-orb"
@@ -94,6 +101,7 @@
 #define ADVENTURER_TRAIT "adventurer"
 #define DEVOTION_TRAIT "devotion_trait"
 #define RAGE_TRAIT "rage_trait"
+#define GRAVE_TRAIT "grave_trait"
 
 /// From grabbing someone
 #define GRABBING_TRAIT "grabbing"
@@ -124,3 +132,7 @@
 #define MARTYR_TRAIT "martyr"
 /// Trait from wings
 #define WING_TRAIT "wings"
+/// Trait from brood eggs
+#define BROODMOTHER_EGG_TRAIT "broodmother_egg"
+/// Trait from an organ being inside a bodypart
+#define ORGAN_INSIDE_BODY_TRAIT "organ_inside_body"

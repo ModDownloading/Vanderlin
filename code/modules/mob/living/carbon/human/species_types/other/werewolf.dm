@@ -25,8 +25,6 @@
 	inherent_traits = list(
 		TRAIT_NOSTAMINA,
 		TRAIT_RESISTCOLD,
-		TRAIT_RESISTHIGHPRESSURE,
-		TRAIT_RESISTLOWPRESSURE,
 		TRAIT_RADIMMUNE,
 		TRAIT_NODISMEMBER,
 		TRAIT_STRONGBITE,
@@ -34,14 +32,13 @@
 		TRAIT_NOFALLDAMAGE1,
 		TRAIT_BASHDOORS,
 		TRAIT_STEELHEARTED,
-		TRAIT_BREADY,
+		TRAIT_BATTLE_READY,
 		TRAIT_ORGAN_EATER,
 		TRAIT_NASTY_EATER,
 		TRAIT_DEADNOSE,
 		TRAIT_CRITICAL_RESISTANCE,
 		TRAIT_IGNORESLOWDOWN,
 		TRAIT_HARDDISMEMBER,
-		TRAIT_UNDODGING,
 		TRAIT_UNPARRYING,
 		TRAIT_LONGSTRIDER,
 		TRAIT_BLOODDRINKER,
@@ -97,7 +94,6 @@
 
 /datum/species/werewolf/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
-	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	C.remove_all_languages()
 	C.grant_language(/datum/language/beast)
 

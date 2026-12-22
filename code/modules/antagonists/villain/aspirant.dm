@@ -73,12 +73,14 @@
 	show_name_in_check_antagonists = TRUE
 	show_in_roundend = TRUE
 	increase_votepwr = FALSE
+	blocks_triumphs = FALSE
 
 /datum/antagonist/aspirant/ruler
 	name = "Ruler"
 	show_name_in_check_antagonists = TRUE
 	show_in_roundend = FALSE
 	increase_votepwr = FALSE
+	blocks_triumphs = FALSE
 
 /datum/antagonist/aspirant/on_gain()
 	. = ..()
@@ -89,12 +91,14 @@
 	owner.announce_objectives()
 
 /datum/antagonist/aspirant/supporter/on_gain()
+	SHOULD_CALL_PARENT(FALSE)
 	owner.special_role = "Supporter"
 	SSmapping.retainer.aspirant_supporters |= owner
 	create_objectives()
 	owner.announce_objectives()
 
 /datum/antagonist/aspirant/ruler/on_gain()
+	SHOULD_CALL_PARENT(FALSE)
 	create_objectives()
 
 /datum/antagonist/aspirant/greet()

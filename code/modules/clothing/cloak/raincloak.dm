@@ -20,18 +20,6 @@
 	color = CLOTHING_BARK_BROWN
 	wetable = FALSE
 
-/obj/item/clothing/cloak/raincloak/Initialize(mapload, ...)
-	. = ..()
-	AddComponent(/datum/component/storage/concrete/grid/cloak)
-
-/obj/item/clothing/cloak/raincloak/dropped(mob/living/carbon/human/user)
-	..()
-	var/datum/component/storage/STR = GetComponent(/datum/component/storage)
-	if(STR)
-		var/list/things = STR.contents()
-		for(var/obj/item/I in things)
-			STR.remove_from_storage(I, get_turf(src))
-
 /obj/item/clothing/cloak/raincloak/colored
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
@@ -40,6 +28,9 @@
 
 /obj/item/clothing/cloak/raincloak/colored/purple
 	color = CLOTHING_PLUM_PURPLE
+
+/obj/item/clothing/cloak/raincloak/colored/black
+	color = CLOTHING_ROYAL_BLACK
 
 /obj/item/clothing/cloak/raincloak/colored/mortus
 	name = "funeral cloak"
@@ -54,6 +45,9 @@
 
 /obj/item/clothing/cloak/raincloak/colored/blue
 	color = CLOTHING_SKY_BLUE
+
+/obj/item/clothing/cloak/raincloak/colored/chalk
+	color = CLOTHING_CHALK_WHITE
 
 /obj/item/clothing/cloak/raincloak/colored/random/Initialize()
 	color = pick(CLOTHING_BLOOD_RED, CLOTHING_PLUM_PURPLE, CLOTHING_SOOT_BLACK, CLOTHING_BARK_BROWN, CLOTHING_FOREST_GREEN, CLOTHING_SKY_BLUE)
@@ -85,7 +79,6 @@
 	icon_state = "furgrey"
 	inhand_mod = FALSE
 	hoodtype = /obj/item/clothing/head/hooded/rainhood/furhood
-	salvage_amount = 1
 	salvage_result = /obj/item/natural/fur
 	min_cold_protection_temperature = -20
 
@@ -105,4 +98,20 @@
 
 /obj/item/clothing/head/hooded/rainhood/furhood
 	icon_state = "fur_hood"
+	block2add = FOV_BEHIND
+
+/obj/item/clothing/cloak/raincloak/bush
+	name = "bush cloak"
+	desc = "A cloak worn by hunters, adapted from forrester cloaks. Will keep you dry and warm, if nothing else."
+	icon_state = "bush_cloak"
+	item_state = "bush"
+	color = null
+	inhand_mod = TRUE
+	hoodtype = /obj/item/clothing/head/hooded/rainhood/bush
+	salvage_amount = 2
+	salvage_result = /obj/item/natural/hide/cured
+	min_cold_protection_temperature = -30
+
+/obj/item/clothing/head/hooded/rainhood/bush
+	icon_state = "bush_hood"
 	block2add = FOV_BEHIND
