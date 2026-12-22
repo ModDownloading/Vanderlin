@@ -428,8 +428,8 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(try_fetch_special_item(user))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	/*if(try_fetch_special_item(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN*/
 
 /obj/structure/fluff/clock/examine(mob/user)
 	. = ..()
@@ -672,8 +672,8 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(try_fetch_special_item(user))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	/*if(try_fetch_special_item(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN*/
 
 /obj/structure/fluff/statue/CanPass(atom/movable/mover, turf/target)
 	. = ..()

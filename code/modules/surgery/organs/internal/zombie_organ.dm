@@ -26,7 +26,7 @@
 	UnregisterSignal(M, COMSIG_MOB_LOGIN)
 	if(timer_id)
 		deltimer(timer_id)
-	addtimer(CALLBACK(M, TYPE_PROC_REF(/mob/living, attempt_infect)), 2 MINUTES)
+	//addtimer(CALLBACK(M, TYPE_PROC_REF(/mob/living, attempt_infect)), 2 MINUTES)
 	STOP_PROCESSING(SSobj, src)
 
 /obj/item/organ/zombie_infection/process(delta_time, times_fired)

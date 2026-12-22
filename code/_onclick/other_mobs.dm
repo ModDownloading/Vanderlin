@@ -263,8 +263,8 @@
 				affecting.last_injury.werewolf_infect_attempt()
 				if(prob(30))
 					H.werewolf_feed(src)
-		if(IS_DEADITE(user) && !IS_DEADITE(src))
-			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human, zombie_infect_attempt))
+		/*if(IS_DEADITE(user) && !IS_DEADITE(src))
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human, zombie_infect_attempt))*/
 
 
 /mob/living/MiddleClickOn(atom/A, list/modifiers)

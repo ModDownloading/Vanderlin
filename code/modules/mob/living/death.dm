@@ -121,7 +121,7 @@ GLOBAL_LIST_EMPTY(last_words)
 
 	if(!gibbed && !QDELETED(src) && !HAS_TRAIT(src, TRAIT_NO_ROT) && rot_type)
 		LoadComponent(rot_type)
-		attempt_infect()
+		//attempt_infect()
 
 	set_typing_indicator(FALSE)
 

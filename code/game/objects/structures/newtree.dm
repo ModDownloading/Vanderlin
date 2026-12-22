@@ -40,8 +40,8 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(try_fetch_special_item(user))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	/*if(try_fetch_special_item(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN*/
 
 /obj/structure/flora/newtree/attack_hand(mob/user)
 	. = ..()

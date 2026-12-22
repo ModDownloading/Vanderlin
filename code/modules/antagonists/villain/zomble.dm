@@ -299,7 +299,7 @@
  * This occurs when one zombie infects a living human, going into instadeath from here is kind of shit and confusing
  * We instead just transform at the end
  */
-/mob/living/carbon/proc/zombie_infect_attempt()
+/*/mob/living/carbon/proc/zombie_infect_attempt()
 	if(!prob(14))
 		return
 	to_chat(src, "<span class='danger'>I feel horrible... REALLY horrible after that...</span>")
@@ -314,4 +314,4 @@
 	to_chat(src, "<span class='danger'>It hurts... Is this really the end for me?</span>")
 	emote("scream") // heres your warning to others bro
 	Knockdown(1)
-	return zombie_check()
+	return zombie_check()*/

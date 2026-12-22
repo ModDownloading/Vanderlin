@@ -38,8 +38,8 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(try_fetch_special_item(user))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	/*if(try_fetch_special_item(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN*/
 
 /obj/structure/flora/tree/attacked_by(obj/item/I, mob/living/user)
 	. = ..()
@@ -604,8 +604,8 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(try_fetch_special_item(user))
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	/*if(try_fetch_special_item(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN*/
 
 /obj/structure/flora/shroom_tree/Initialize()
 	. = ..()

@@ -17,7 +17,7 @@
 
 /datum/component/cursedrosa/UnregisterFromParent()
 	UnregisterSignal(parent, list(COMSIG_MOVABLE_CROSSED, COMSIG_ATOM_ATTACK_HAND))
-
+/*
 /datum/component/cursedrosa/proc/attempt_infection(mob/living/carbon/target, def_zone)
 	var/obj/item/bodypart/affecting = target.get_bodypart(def_zone)
 	if(!affecting || affecting.status != BODYPART_ORGANIC)
@@ -51,3 +51,4 @@
 		return
 	var/def_zone = (target.active_hand_index == 1 ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 	attempt_infection(target, def_zone)
+*/

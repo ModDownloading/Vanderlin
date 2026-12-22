@@ -13,7 +13,7 @@
 
 	for(var/datum/brain_trauma/BT as anything in get_traumas())
 		BT.on_death()
-
+/*
 /mob/living/carbon/attempt_infect(force = FALSE, bite = FALSE)
 	if(!force && (has_world_trait(/datum/world_trait/necra_requiem) && !bite))
 		return
@@ -27,7 +27,7 @@
 		organ.converts_living = TRUE
 		organ.revive_time = 10 SECONDS
 	organ.Insert(src)
-
+*/
 /mob/living/carbon/dust(just_ash, drop_items, force)
 	if(drop_items)
 		var/turf/T = get_turf(src)
